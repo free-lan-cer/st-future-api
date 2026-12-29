@@ -1,0 +1,9 @@
+.wrangler/
+.dev.vars*
+.env*
+python_modules/
+__pycache__/
+node_modules/
+.venv/
+.ruff_cache/
+dist/

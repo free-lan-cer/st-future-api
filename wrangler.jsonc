@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "st-future-api",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["python_workers", "disable_python_external_sdk"],
+  "workers_dev": true,
+  "build": {
+    "command": "python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: --no-compile --upgrade --target python_modules -r requirements.txt"
+  }
+}
