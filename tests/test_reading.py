@@ -95,7 +95,7 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("식신생재", names)
         self.assertFalse(names["식신생재"]["visible"])
         self.assertTrue(all(r["condition"] and r["evidence"] for r in rows))
-        self.assertEqual(talents({"연주": "甲寅", "월주": "甲寅", "일주": "甲寅"}), [])
+        self.assertEqual(talents({"연주": "乙卯", "월주": "乙卯", "일주": "乙卯"}), [])
 
     def test_cross_product(self):
         seen = set()
