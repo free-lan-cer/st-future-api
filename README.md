@@ -34,7 +34,7 @@ curl -X POST http://localhost:8787/v1/reading -H 'Content-Type: application/json
 
 출생 시각의 보정, 음력, 입운 시각 계산은 웹에 남겨 두었습니다. 이 API는 육십갑자 여부만 확인하고 실제 달력에서 동시에 가능한 네 기둥인지 역산하지 않습니다. 클라이언트에서 절입일·생시 미상과 시간대 경계를 안내하세요.
 
-응답의 period와 pillars는 사용한 간지와 십성, profile은 일간 물상·기질·적성, references와 views는 전통 관점별 판단입니다. timeline은 단계별 세력과 조후, relations와 stores는 자리별 합충형파해·반복·묘고입니다. overview는 종합 해석이고 topics의 각 항목에는 기회, 부담, 행동, 근거가 있습니다. notes와 notice를 함께 표시하세요.
+응답의 period와 pillars는 사용한 간지와 십성, profile은 일간 물상·기질·적성, references와 views는 전통 관점별 판단입니다. timeline은 단계별 세력과 조후, relations와 stores는 자리별 합충형파해·반복·묘고입니다. overview는 종합 해석이고 topics의 각 항목에는 기회, 부담, 행동, 해석 이유와 근거가 있습니다. notes와 notice를 함께 표시하세요.
 
 ## 풀이 기준과 한계
 

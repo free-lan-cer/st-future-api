@@ -103,5 +103,6 @@ class ReadingTests(unittest.TestCase):
                     self.assertTrue(0 <= s["support"] <= 100)
                 for t in r["topics"]:
                     self.assertTrue(all(t.values()))
+                    self.assertTrue(t["reason"])
                 seen.add(r["topics"][0]["title"])
         self.assertGreaterEqual(len(seen), 4)

@@ -165,12 +165,12 @@ def viewpoints(natal, refs, base, now):
     else:
         force += "생시 미상이라 득령·득지·득세 종합과 억부 후보는 유보해요. "
     force += "통근 근거 · " + roots
-    climate = f"일간 {dm}와 월지 {month} 기준의 궁통보감 참고 후보는 {'·'.join(refs['climateStems']) or '미정'}예요. "
+    climate = f"궁통보감에서 살필 천간(일간 {dm}·월지 {month} 기준) · {'·'.join(refs['climateStems']) or '미정'}. "
     if refs["seasonLead"]:
         climate += "계절 대표값을 사용한 항목이에요. "
-    climate += "원국 천간에 드러난 후보는 " + ("·".join(refs["present"]) or "없음") + "으로 봐요. "
+    climate += "원국 천간에 드러난 후보 · " + ("·".join(refs["present"]) or "없음") + ". "
     climate += (
-        f"운을 겹치면 {base['climate']}에서 {now['climate']}으로 읽어요. "
+        f"원국과 운을 비교하면 다음과 같이 달라져요. {base['climate']} → {now['climate']}. "
         if base["climate"] != now["climate"]
         else f"운을 겹쳐도 {now['climate']} 범위예요. "
     )

@@ -2,7 +2,17 @@
 
 import pysaju as ps
 
-from basis import GROUPS, HIDDEN, describe, parse, pillar, references, role, snapshot
+from basis import (
+    GROUPS,
+    HIDDEN,
+    describe,
+    god,
+    parse,
+    pillar,
+    references,
+    role,
+    snapshot,
+)
 from guidance import advice, movement
 from lenses import profile, viewpoints
 from links import JOINS, TENSION, connections, stores
@@ -14,23 +24,31 @@ def synthesis(natal, periods, base, current, links, refs):
     focus_pillar = periods[focus]
     support = current["support"]
     delta = support - base["support"]
-    additions = [GROUPS[role(dm, c)] for p in periods.values() for c in (p[0], HIDDEN[p[1]][0])]
+    additions = {}
+    for label, p in periods.items():
+        for c in (p[0], HIDDEN[p[1]][0]):
+            additions[GROUPS[role(dm, c)]] = f"{label} {c}({god(dm, c)})"
     groups = current["groups"]
     featured = max(GROUPS, key=lambda k: groups[k] - base["groups"][k])
-    evidence = [
-        f"{focus} {focus_pillar}",
-        f"{featured} {base['groups'][featured]:g} → {groups[featured]:g}%",
-    ]
+
+    def reason(key):
+        return additions.get(key, f"{key} {base['groups'][key]:g} → {groups[key]:g}%")
+
+    evidence = [f"{focus} {focus_pillar}"]
     if "식상" in additions and ("재성" in additions or groups["재성"] >= 20):
+        evidence.extend([reason("식상"), reason("재성")])
         title = "만드는 힘과 감당할 몫"
         text = "기술이나 표현을 누군가에게 쓸모 있는 결과로 이어 보는 식상생재의 실마리가 있어요."
     elif "관성" in additions and ("인성" in additions or groups["인성"] >= 20):
+        evidence.extend([reason("관성"), reason("인성")])
         title = "책임을 배움으로 이어 가기"
         text = "요구받은 일을 해내는 과정에서 지식과 지원을 얻는 관인상생의 가능성을 살펴요."
     elif "식상" in additions and "관성" in additions:
+        evidence.extend([reason("식상"), reason("관성")])
         title = "내 방식과 외부 기준의 접점"
         text = "표현하는 힘과 통제하는 힘이 함께 보여요. 익숙한 규칙을 바꾸려면 먼저 그 규칙이 지키던 가치를 확인해요."
     else:
+        evidence.append(reason(featured))
         title, text = {
             "비겁": (
                 "함께할 일과 내 몫",
@@ -55,14 +73,14 @@ def synthesis(natal, periods, base, current, links, refs):
         }[featured]
     if support < 45:
         text += (
-            " 뿌리가 있어도 쓰는 쪽의 비중이 커요. 양을 늘리기 전에 회복할 틈을 남겨요."
+            " 받쳐 주는 뿌리가 있어도 밖으로 쓰는 힘이 더 커요. 양을 늘리기 전에 회복할 틈을 남겨요."
             if refs["roots"]
-            else " 쓰는 쪽의 비중이 커서 혼자 떠안을 범위를 먼저 정해요."
+            else " 밖으로 쓰는 힘이 더 커서 혼자 떠안을 범위를 먼저 정해요."
         )
     elif support > 55:
-        text += " 받쳐 주는 쪽이 더 커요. 준비한 것을 작게 실험해 반응을 확인해요."
+        text += " 배움과 협력으로 힘을 얻는 쪽이 더 커요. 준비한 것을 작게 실험해 반응을 확인해요."
     else:
-        text += " 양쪽 비중이 비슷하므로 실제 일정과 피로를 기준으로 속도를 조절해요."
+        text += " 나를 돕는 힘과 쓰는 힘이 비슷해서 실제 일정과 피로를 기준으로 속도를 조절해요."
     evidence.append(f"비겁·인성 {delta:+d}%p" if delta else "비겁·인성 비중 유지")
     relevant = [r for r in links if r["scope"] == focus]
     joint = next(
@@ -79,9 +97,8 @@ def synthesis(natal, periods, base, current, links, refs):
     )
     if joint:
         evidence.extend(l["label"] for l in joint)
-        text += (
-            " 연결과 긴장이 한 자리에 겹쳐요. 함께할 목표를 정하되 서로 바꿀 수 없는 조건도 말해 두세요."
-        )
+        shared = next(k for k in joint[0]["positions"] if k in joint[1]["positions"])
+        text += f" {shared}에 연결과 긴장이 함께 보여요({joint[0]['kind']}·{joint[1]['kind']}). 함께할 목표를 정하되 서로 바꿀 수 없는 조건도 말해 두세요."
     return {"title": title, "text": text, "evidence": evidence}
 
 

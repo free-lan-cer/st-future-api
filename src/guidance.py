@@ -338,4 +338,80 @@ def advice(natal, periods, base, now, links):
             "한 번 해 본 뒤 즐거움과 피로 중 어느 쪽이 오래가는지 살펴요.",
         )
     rest = card("pace", "생활·회복", *rhythm, backing, base["climate"] + " → " + now["climate"], signal)
+    # Translate the controlling rule and a counter-condition, not just the chosen label.
+    month_god = god(dm, HIDDEN[natal["월주"][1]][0])
+    job["reason"] = f"일하는 환경으로 보는 월지의 중심은 {month_god}이에요. "
+    if monthly_shock:
+        job["reason"] += (
+            f"운과 월주 사이의 긴장({monthly_shock.split()[-1]})을 고려해 조정 가능한 업무 조건부터 봤어요."
+        )
+    elif duty and voice:
+        job["reason"] += (
+            "운에서 표현을 뜻하는 식상과 규칙을 뜻하는 관성이 함께 보여요. 성과를 내는 방식과 평가 기준이 맞는지 살펴요."
+        )
+    elif duty:
+        job["reason"] += (
+            "운의 관성은 조직의 기대와 책임으로 읽었어요. 책임을 감당할 여력과 권한을 따로 봐요."
+        )
+    elif voice or resource:
+        job["reason"] += "운이 가리키는 생산이나 관리의 주제를 실제로 마칠 수 있는 일에 연결했어요."
+    else:
+        job["reason"] += "운의 비겁·인성에서 혼자 결정하는 힘과 외부에서 배울 여지를 찾아요."
+
+    if resource and peer:
+        money["reason"] = (
+            "재성은 관리할 자원, 비겁은 동료와 내 몫으로 읽어요. 두 주제가 함께 보일 때는 나누는 조건이 중요해요."
+        )
+    elif bridge:
+        money["reason"] = (
+            "표현과 생산을 뜻하는 식상이 재성을 생하는 모습이에요. 만들어 내는 힘과 남길 수 있는 몫을 따로 봐요."
+        )
+    elif resource:
+        money["reason"] = (
+            "운의 편재는 성과가 들쭉날쭉한 기회에 비유해요. 제안의 크기와 감당할 범위를 함께 봐요."
+            if has("편재")
+            else "운의 정재는 일정한 간격으로 자원을 관리하는 모습으로 읽어요. 약속한 시점과 실제 흐름을 대조해요."
+        )
+    else:
+        money["reason"] = (
+            "운의 천간과 지지 본기에서 재성이 직접 두드러지지 않아 가진 것을 활용하는 쪽부터 살펴요."
+        )
+    if strained:
+        money["reason"] += (
+            " 지금은 감당할 몫에 비해 받쳐 주는 힘이 작거나 그 비중이 줄어드는 구간이에요."
+        )
+
+    if daily_shock and daily_join:
+        love["reason"] = (
+            "가까운 관계를 살피는 일주에 운의 연결과 긴장이 겹쳐요. 친밀감과 서로의 경계를 같이 봤어요."
+        )
+    elif daily_shock:
+        love["reason"] = (
+            "일주와 운의 긴장은 가까운 사이의 생활 방식이 다른 모습으로 읽었어요. 이별을 뜻한다고 해석하지 않아요."
+        )
+    elif daily_join or repeats:
+        love["reason"] = (
+            "일주에 합의 연결이 있어요. 공통 관심사를 찾는 단서로 삼되 상대의 마음은 물어봐야 알아요."
+            if daily_join
+            else "일지와 같은 글자가 다시 왔어요. 예전에 편안했던 관계의 조건을 돌아볼 단서로 봐요."
+        )
+    else:
+        love["reason"] = "운과 일주의 직접적인 관계가 적어서 표현과 경청 중 어디에 힘을 줄지 살펴봤어요."
+
+    docs["reason"] = (
+        "일의 환경이나 이후 계획을 뜻하는 자리에 운의 긴장이 겹쳐요. 조건이 바뀌는 지점에 초점을 뒀어요."
+        if revision
+        else "말로 표현하는 식상과 명문화된 기준을 뜻하는 관성이 함께 드러나요."
+        if voice and duty
+        else "인성은 기록과 증빙, 관성은 규정과 심사로 읽어요. 운에 보이는 역할을 제출 전 확인에 연결했어요."
+        if source or duty
+        else "증빙과 절차를 뜻하는 인성·관성보다 다른 주제가 앞서서 약속의 내용을 분명히 하는 데 무게를 뒀어요."
+    )
+    rest["reason"] = (
+        "뜨겁고 마른 모습은 빠르게 몰입한 뒤 식힐 틈이 필요한 상황에 빗댔어요."
+        if hot
+        else "차고 습한 모습은 준비한 것을 천천히 움직여 보는 상황에 빗댔어요."
+        if cold
+        else "한열과 조습이 한 방향을 가리키지 않아 비겁·인성의 비중과 원국 대비 변화를 우선했어요."
+    )
     return [job, money, love, docs, rest]

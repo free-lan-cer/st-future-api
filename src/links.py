@@ -4,7 +4,7 @@ from itertools import combinations
 
 import pysaju as ps
 
-from basis import ELEMENTS, HIDDEN, LUCK, NATAL, element, god, pillar
+from basis import ELEMENTS, HIDDEN, LUCK, NATAL, element, god, pillar, role
 
 POSITIONS = dict(zip(("year", "month", "day", "hour"), NATAL))
 STEM_LINKS = ("천간합", "천간충")
@@ -92,6 +92,31 @@ def connections(pillars, natal, periods):
             a, b = chars
             pair_gods = ["일간" if k == "일주" else god(dm, positions[k][0]) for k in names]
             notes.append(" · ".join(pair_gods) + "의 연결이에요.")
+            if "일주" not in names:
+                meaning = {
+                    (
+                        0,
+                        2,
+                    ): "내 기준과 관리할 자원이 만나요. 함께 쓰는 비용은 누가 어디까지 결정할지 살펴요.",
+                    (
+                        0,
+                        3,
+                    ): "자율성과 책임을 맞춰 가는 모습이에요. 역할을 맡더라도 스스로 정할 부분을 남겨요.",
+                    (1, 3): "자기 표현과 규칙을 한 자리에 놓고, 새 방법이 지켜야 할 기준부터 정해요.",
+                    (
+                        1,
+                        4,
+                    ): "배움과 표현을 엮는 모습이에요. 더 익힐 시간과 이미 아는 것을 내보일 시간을 나눠요.",
+                    (
+                        2,
+                        4,
+                    ): "현실의 성과와 배우고 쉬는 시간이 엮여요. 공부가 바로 보상으로 이어지지 않아도 괜찮아요.",
+                }
+                pair = tuple(sorted((role(dm, a), role(dm, b))))
+                if pair in meaning:
+                    notes.append(meaning[pair])
+            else:
+                notes.append("내 선택이 상대의 기대와 묶일 때, 동의한 것과 눈치로 따라간 것을 구분해요.")
             if any(sum(p[0] == c for p in positions.values()) > 1 for c in (a, b)):
                 notes.append("같은 상대를 두고 합이 겹쳐 쟁합의 여지가 있어요. 한 가지 결론은 유보해요.")
             if all(k in natal for k in names) and abs(NATAL.index(names[0]) - NATAL.index(names[1])) > 1:

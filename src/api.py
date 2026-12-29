@@ -13,7 +13,7 @@ HEADERS = {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
 }
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def handle(method, url, body=""):
