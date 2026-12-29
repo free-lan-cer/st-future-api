@@ -132,6 +132,9 @@ def profile(natal, base):
         else f"월간 {month[0]}에도 같은 십성이 드러나요."
     )
     return {
+        "strengths": list(dict.fromkeys([strength,expression])),
+        "work": work,
+        "watch": caution,
         "dayPillar": natal["일주"],
         "dayDescription": f"{natal['일주']} 일주는 일간 {dm}의 표현 방식과 일지 {natal['일주'][1]}의 생활 바탕을 함께 보는 자리예요. "
         + question,

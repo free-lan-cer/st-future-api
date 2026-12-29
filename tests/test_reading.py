@@ -97,6 +97,24 @@ class ReadingTests(unittest.TestCase):
         self.assertTrue(all(r["condition"] and r["evidence"] for r in rows))
         self.assertEqual(talents({"연주": "乙卯", "월주": "乙卯", "일주": "乙卯"}), [])
 
+    def test_topic_plans(self):
+        from practice import CASES
+
+        self.assertEqual(len(set(v[3] for v in CASES.values())), len(CASES))
+        for month in range(1, 13):
+            report = read(BASE | {"month": month})
+            self.assertTrue(report["profile"]["strengths"])
+            for topic in report["topics"]:
+                plan = topic["plan"]
+                self.assertEqual(len(plan["steps"]), 2)
+                self.assertTrue(all(plan.values()))
+                self.assertTrue(
+                    any(
+                        k.startswith(topic["key"] + ".") and v[3] == plan["example"]
+                        for k, v in CASES.items()
+                    )
+                )
+
     def test_cross_product(self):
         seen = set()
         for i in range(60):

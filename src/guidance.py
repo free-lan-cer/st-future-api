@@ -2,6 +2,7 @@
 
 from basis import GROUPS, HIDDEN, god, role
 from links import JOINS, TENSION
+from practice import practice
 
 THEMES = {
     "비견": ("내가 결정할 범위", "스스로 정할 일 하나를 고르고, 같이 결정할 일은 먼저 물어보세요."),
@@ -64,9 +65,10 @@ def advice(natal, periods, base, now, links):
     def share(group):
         return f"{group} {base['groups'][group]:g} → {now['groups'][group]:g}%"
 
-    def card(key, name, title, opening, cost, action, *evidence):
+    def card(case, name, title, opening, cost, action, *evidence):
         return {
-            "key": key,
+            "key": case.split(".")[0],
+            "plan": practice(case),
             "name": name,
             "title": title,
             "opportunity": opening,
@@ -95,7 +97,7 @@ def advice(natal, periods, base, now, links):
     # Work. The month pillar is read as an environment, never an actual employer.
     if monthly_shock:
         job = card(
-            "work",
+            "work.scope",
             "직업",
             "일하는 방식부터 조정하기",
             "업무가 자주 꼬이는 지점을 찾으면 역할을 다시 나눌 실마리가 생겨요.",
@@ -107,7 +109,7 @@ def advice(natal, periods, base, now, links):
         )
     elif duty and voice:
         job = card(
-            "work",
+            "work.pilot",
             "직업",
             "기준 안에서 실력 보여 주기",
             "까다로운 요구에 내 방식으로 답해 볼 여지가 있어요.",
@@ -119,7 +121,7 @@ def advice(natal, periods, base, now, links):
         )
     elif duty:
         job = card(
-            "work",
+            "work.role",
             "직업",
             "책임에 맞는 지원 확보하기",
             "절차나 지식을 익혀 새 역할에 적응하기 좋아요."
@@ -135,7 +137,7 @@ def advice(natal, periods, base, now, links):
         )
     elif voice or resource:
         job = card(
-            "work",
+            "work.sample",
             "직업",
             "완성의 기준을 정하기",
             "활용할 사람이 원하는 모양에 맞춰 이미 가진 기술을 다듬어 봐요."
@@ -151,7 +153,7 @@ def advice(natal, periods, base, now, links):
         )
     else:
         job = card(
-            "work",
+            "work.learn",
             "직업",
             "배운 것을 내 방식으로 익히기",
             "동료의 경험이나 참고 자료를 빌려 혼자 막힌 문제를 풀어 볼 수 있어요.",
@@ -164,7 +166,7 @@ def advice(natal, periods, base, now, links):
     # Money. Wealth denotes resources to handle, not the sign of a return.
     if resource and peer:
         money = card(
-            "money",
+            "money.share",
             "금전",
             "함께 쓸 돈의 경계",
             "공동 비용을 나누거나 가지고 있는 자원을 함께 쓰는 방법을 찾기 좋아요.",
@@ -176,7 +178,7 @@ def advice(natal, periods, base, now, links):
         )
     elif bridge:
         money = card(
-            "money",
+            "money.margin",
             "금전",
             "결실과 수고를 함께 보기",
             "익힌 것을 다른 사람이 실제로 쓰는 형태로 바꿔 볼 만해요.",
@@ -191,7 +193,7 @@ def advice(natal, periods, base, now, links):
         )
     elif resource:
         money = card(
-            "money",
+            "money.compare" if has("편재") else "money.dates",
             "금전",
             "조건을 비교할 여유" if has("편재") else "반복되는 돈의 흐름",
             "서로 다른 제안의 조건을 나란히 비교해 볼 만해요."
@@ -205,7 +207,7 @@ def advice(natal, periods, base, now, links):
         )
     else:
         money = card(
-            "money",
+            "money.audit",
             "금전",
             "지금 가진 자원의 쓰임",
             "쓰지 않는 서비스나 이미 가진 도구를 확인하면 추가 지출을 줄일 여지가 있어요.",
@@ -226,7 +228,7 @@ def advice(natal, periods, base, now, links):
     )
     if daily_shock and daily_join:
         love = card(
-            "love",
+            "love.pace",
             "연애·관계",
             "가까워지는 속도 맞추기",
             "함께하고 싶은 마음과 각자의 생활을 지키고 싶은 마음을 같이 말해 볼 만해요.",
@@ -237,7 +239,7 @@ def advice(natal, periods, base, now, links):
         )
     elif daily_shock:
         love = card(
-            "love",
+            "love.clarify",
             "연애·관계",
             "다른 생활 리듬 살피기",
             "서운했던 순간을 구체적으로 말하면 서로의 기대를 이해할 기회가 돼요.",
@@ -248,7 +250,7 @@ def advice(natal, periods, base, now, links):
         )
     elif daily_join or repeats:
         love = card(
-            "love",
+            "love.invite",
             "연애·관계",
             "편안한 접점 만들기",
             "자주 가는 곳이나 익숙한 관심사에서 대화를 시작해 볼 만해요.",
@@ -260,7 +262,7 @@ def advice(natal, periods, base, now, links):
         )
     else:
         love = card(
-            "love",
+            "love.listen",
             "연애·관계",
             "내가 편안한 대화의 방식",
             "마음에 든 점을 구체적으로 표현해 보세요."
@@ -274,7 +276,7 @@ def advice(natal, periods, base, now, links):
     revision = involved("월주", ("파", "해", "충", "형")) or involved("시주", ("파", "해", "충", "형"))
     if revision or (voice and duty):
         docs = card(
-            "docs",
+            "docs.revision",
             "문서·계약",
             "말과 글이 달라지는 곳",
             "바뀐 조건이 반영됐는지 확인하면 나중에 다시 설명할 일을 줄일 수 있어요.",
@@ -286,7 +288,7 @@ def advice(natal, periods, base, now, links):
         )
     elif source or duty:
         docs = card(
-            "docs",
+            "docs.submit",
             "문서·계약",
             "확인 가능한 근거 갖추기",
             "자료를 모아 심사나 제출 조건에 맞춰 정리하기 좋아요."
@@ -300,7 +302,7 @@ def advice(natal, periods, base, now, links):
         )
     else:
         docs = card(
-            "docs",
+            "docs.scope",
             "문서·계약",
             "약속을 한 장으로 남기기",
             "비용과 결과를 함께 적어 두면 서로 다른 기대를 일찍 발견할 수 있어요.",
@@ -310,6 +312,7 @@ def advice(natal, periods, base, now, links):
             share("관성"),
         )
     if hot:
+        pace_case = "pace.hot"
         rhythm = (
             "열이 오를 때 속도 조절하기",
             "집중할 일을 골라 짧게 몰입하는 방식이 어울려요.",
@@ -317,6 +320,7 @@ def advice(natal, periods, base, now, links):
             "일정 하나를 끝낸 뒤 바로 다음 약속을 넣기 전에 쉴 시간을 비워 보세요.",
         )
     elif cold:
+        pace_case = "pace.cold"
         rhythm = (
             "준비를 작은 시작으로 옮기기",
             "조용히 자료를 정리하며 방향을 고르기 좋아요.",
@@ -324,6 +328,7 @@ def advice(natal, periods, base, now, links):
             "지금 가진 도구로 10분만 시도하고 이어 갈지 결정해요.",
         )
     elif strained:
+        pace_case = "pace.limit"
         rhythm = (
             "감당할 수 있는 분량",
             "이미 시작한 일을 간추리면 마무리할 여유가 생겨요.",
@@ -331,13 +336,16 @@ def advice(natal, periods, base, now, links):
             "이번 주에 미뤄도 되는 일 하나를 골라 여백을 남겨요.",
         )
     else:
+        pace_case = "pace.try"
         rhythm = (
             "다시 손에 익힐 기회" if recovered else "내게 맞는 속도 찾기",
             "관심 있던 일을 부담 없는 크기로 시험해 볼 만해요.",
             "시간이 비었다고 전부 새 약속으로 채우면 다음 선택이 어려워져요.",
             "한 번 해 본 뒤 즐거움과 피로 중 어느 쪽이 오래가는지 살펴요.",
         )
-    rest = card("pace", "생활·회복", *rhythm, backing, base["climate"] + " → " + now["climate"], signal)
+    rest = card(
+        pace_case, "생활·회복", *rhythm, backing, base["climate"] + " → " + now["climate"], signal
+    )
     # Translate the controlling rule and a counter-condition, not just the chosen label.
     month_god = god(dm, HIDDEN[natal["월주"][1]][0])
     job["reason"] = f"일하는 환경으로 보는 월지의 중심은 {month_god}이에요. "
