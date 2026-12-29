@@ -85,6 +85,18 @@ class ReadingTests(unittest.TestCase):
         self.assertFalse(any(x["kind"] == "삼합" for x in short["relations"]))
         self.assertTrue({"파", "육합"}.issubset({x["kind"] for x in r["relations"]}))
 
+    def test_talent_candidates(self):
+        from talents import talents
+
+        rows = talents({"연주": "丙寅", "월주": "壬辰", "일주": "乙未", "시주": "丁丑"})
+        names = {r["name"]: r for r in rows}
+        self.assertIn("상관패인", names)
+        self.assertTrue(names["상관패인"]["visible"])
+        self.assertIn("식신생재", names)
+        self.assertFalse(names["식신생재"]["visible"])
+        self.assertTrue(all(r["condition"] and r["evidence"] for r in rows))
+        self.assertEqual(talents({"연주": "甲寅", "월주": "甲寅", "일주": "甲寅"}), [])
+
     def test_cross_product(self):
         seen = set()
         for i in range(60):

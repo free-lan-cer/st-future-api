@@ -113,6 +113,9 @@ PATTERN = {
 }
 
 
+from talents import talents
+
+
 def profile(natal, base):
     dm = natal["일주"][0]
     month = natal["월주"]
@@ -129,6 +132,13 @@ def profile(natal, base):
         else f"월간 {month[0]}에도 같은 십성이 드러나요."
     )
     return {
+        "dayPillar": natal["일주"],
+        "dayDescription": f"{natal['일주']} 일주는 일간 {dm}의 표현 방식과 일지 {natal['일주'][1]}의 생활 바탕을 함께 보는 자리예요. "
+        + question,
+        "dayGround": f"일지 {natal['일주'][1]}의 중심은 {HIDDEN[natal['일주'][1]][0]}({god(dm, HIDDEN[natal['일주'][1]][0])})이에요. "
+        + APTITUDES[god(dm, HIDDEN[natal["일주"][1]][0])][2]
+        + " 일주만으로 성격을 고정하지 않고 월주와 뿌리도 함께 봐요.",
+        "talents": talents(natal),
         "image": dm + " · " + image,
         "question": question,
         "trait": text,
