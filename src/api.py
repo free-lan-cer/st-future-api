@@ -1,5 +1,5 @@
 import json
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pysaju
 
@@ -14,7 +14,7 @@ HEADERS = {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
 }
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 
 
 def handle(method, url, body=""):
@@ -32,7 +32,12 @@ def handle(method, url, body=""):
             "personality": ["GET /v1/mbti/questions", "POST /v1/mbti/score"],
         }
     elif path == "/v1/mbti/questions" and method == "GET":
-        payload = {"version": VERSION, **questionnaire()}
+        query = parse_qs(urlsplit(url).query)
+        try:
+            questions = questionnaire(query["revision"][0]) if "revision" in query else questionnaire()
+            payload = {"version": VERSION, **questions}
+        except InputError as exc:
+            status, payload = 422, {"error": str(exc)}
     elif path in ("/v1/reading", "/v1/mbti/score") and method == "POST":
         compute = read if path == "/v1/reading" else assess
         try:

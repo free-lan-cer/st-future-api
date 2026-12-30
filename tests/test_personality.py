@@ -18,7 +18,7 @@ def result(answers):
 
 class PersonalityTests(unittest.TestCase):
     def test_balanced_public_items(self):
-        status, _, body = handle("GET", "/v1/mbti/questions")
+        status, _, body = handle("GET", "/v1/mbti/questions?revision=" + REVISION)
         data = json.loads(body)
         self.assertEqual(200, status)
         self.assertEqual(REVISION, data["revision"])

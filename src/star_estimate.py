@@ -41,7 +41,7 @@ def component(dm, positions, label):
 def stage(key, label, sources, weights):
     scores = [round(sum(s["scores"][i] * weights[s["label"]] for s in sources) / 100, 1)
               for i in range(len(AXES))]
-    code = "".join(pair[0] if score > 52 else pair[1] if score < 48 else "X"
+    code = "".join(pair[0] if score > 50 else pair[1] if score < 50 else "X"
                    for pair, score in zip(AXES, scores))
     return {"key": key, "label": label, "type": code, "weights": weights, "scores": scores}
 
@@ -55,6 +55,7 @@ def estimate(natal, periods):
         if label in periods:
             sources.append(component(dm, {label: periods[label]}, label))
             weights = {**weights, "원국": weights["원국"] - share, label: share}
-            stages.append(stage(key, label + " 반영", sources, weights))
+            title = "세운까지 반영" if label == "세운" and "대운" in weights else label + " 반영"
+            stages.append(stage(key, title, sources, weights))
     return {"stages": stages, "sources": [{**s, "scores": [round(v, 1) for v in s["scores"]]}
                                           for s in sources]}
