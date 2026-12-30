@@ -19,6 +19,7 @@ from links import JOINS, TENSION, connections, stores
 from practice import focus_for
 from timing import timing
 from star_estimate import estimate
+from spirits_view import spirits_view
 
 
 def synthesis(natal, periods, base, current, links, refs):
@@ -153,6 +154,7 @@ def read(data):
     return {
         "period": {"year": data["year"], "month": data.get("month"), "solarYear": solar_year, **periods},
         "pillars": [describe(dm, k, p) for k, p in positions.items()],
+        "spirits": spirits_view(pillars, natal, periods),
         "profile": profile(natal, base),
         "references": refs,
         "timeline": timeline,
