@@ -118,3 +118,29 @@ class SymbolTests(unittest.TestCase):
         for step in (base,decade,year):
             self.assertTrue(all(r["scope"] in step["weights"] and "월운" not in r["label"] for r in step["relations"]))
         self.assertTrue(year["relations"])
+
+    def test_axis_context_is_general_and_auditable(self):
+        from star_estimate import estimate
+        from basis import parse
+        charts = [
+            ["乙亥","丁卯","丙午","甲午"],
+            ["甲子","丙寅","戊辰","庚申"],
+            ["壬子","壬子","丙午"],
+            ["戊辰","戊辰","甲子"],
+        ]
+        for chart in charts:
+            natal, periods, _ = parse({"chart":chart,"year":2026,"decade":"甲子"})
+            m = estimate(natal, periods)
+            self.assertEqual(m["method"],"axis-context-v2")
+            for src in m["sources"]:
+                for i, axis in enumerate(src["axisEvidence"]):
+                    self.assertAlmostEqual(sum(g["percent"] for g in axis["gods"]),100,delta=.3)
+                    reconstructed=sum(g["percent"]*g["coordinate"] for g in axis["gods"])/100
+                    self.assertAlmostEqual(reconstructed,src["scores"][i],delta=.3)
+                for row in src["rows"]:
+                    self.assertAlmostEqual(sum(h["percent"] for h in row["hidden"]),100,delta=.2)
+            for s in m["stages"]:
+                self.assertTrue(all(0<=v<=100 for v in s["scores"]))
+        # Equal totals across axes are no longer assumed.
+        source=m["sources"][0]
+        self.assertNotEqual(source["axisEvidence"][0]["gods"],source["axisEvidence"][1]["gods"])
