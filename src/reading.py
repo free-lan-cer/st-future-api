@@ -18,6 +18,7 @@ from lenses import profile, viewpoints
 from links import JOINS, TENSION, connections, stores
 from practice import focus_for
 from timing import timing
+from star_estimate import estimate
 
 
 def synthesis(natal, periods, base, current, links, refs):
@@ -148,6 +149,7 @@ def read(data):
         "stores": stores(positions),
         "topics": topics,
         "timing": plan,
+        "personality": estimate(natal, periods),
         "notes": notes,
         "notice": "전통 명리의 상징을 생활에 비춰 보는 해석이에요. 비중은 사건의 확률이 아니며 실제 여건과 상대의 의사를 먼저 살펴요.",
     }
