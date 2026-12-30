@@ -212,3 +212,28 @@ def focus_for(timeline, topics):
             "delta": peak,
             "question": QUESTIONS[topic["key"]][leaders[0]] if leaders else topic["action"],
         }
+
+# Titles, examples and actions must answer the same question.
+CASE_QUESTIONS = {
+    "work.scope": "새 요청을 받으면 어떤 마감을 조정할까요?",
+    "work.pilot": "내 방식이 더 낫다는 걸 어떻게 보여 줄까요?",
+    "work.role": "일이 늘어날 때 무엇을 같이 요청할까요?",
+    "work.sample": "내 기술을 실제로 쓸 사람이 있을까요?",
+    "work.learn": "다음 일을 위해 무엇부터 배울까요?",
+    "money.share": "공동 비용을 어디까지 부담할까요?",
+    "money.margin": "준비와 수정까지 따져도 남는 일일까요?",
+    "money.compare": "두 제안 중 실제로 더 남는 쪽은?",
+    "money.dates": "다음 입금 전에 돈이 부족한 날이 있나요?",
+    "money.audit": "쓰지 않는데 계속 내는 돈은 없나요?",
+    "love.pace": "서로 편한 만남의 간격은 어느 정도일까요?",
+    "love.clarify": "서운한 마음을 어떻게 꺼내면 좋을까요?",
+    "love.invite": "부담 없이 다음 만남을 제안하려면?",
+    "love.listen": "대화를 혼자 이끌고 있지는 않나요?",
+    "docs.revision": "바뀐 약속이 최종본에도 들어갔나요?",
+    "docs.submit": "바로 제출해도 될 만큼 서류가 갖춰졌나요?",
+    "docs.scope": "어디까지 해 주기로 했는지 남겨 뒀나요?",
+    "pace.hot": "몰입한 뒤에도 쉴 시간이 남나요?",
+    "pace.cold": "준비만 하다 미룬 일을 어떻게 시작할까요?",
+    "pace.limit": "일정을 하나 비운다면 무엇부터 미룰까요?",
+    "pace.try": "다음 날에도 즐겁게 이어 갈 수 있을까요?",
+}

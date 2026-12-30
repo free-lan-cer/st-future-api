@@ -152,7 +152,7 @@ def connections(pillars, natal, periods):
                 "chars": chars,
                 "target": target,
                 "label": "·".join(names) + " " + chars + " " + kind,
-                "scope": next((k for k in reversed(names) if k in LUCK), "원국"),
+                "scope": next((k for k in reversed(LUCK) if k in names), "원국"),
                 "reading": " ".join([READINGS[kind], *notes]),
             }
         )

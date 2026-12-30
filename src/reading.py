@@ -17,6 +17,7 @@ from guidance import advice, movement
 from lenses import profile, viewpoints
 from links import JOINS, TENSION, connections, stores
 from practice import focus_for
+from timing import timing
 
 
 def synthesis(natal, periods, base, current, links, refs):
@@ -132,7 +133,8 @@ def read(data):
         notes.append("대운이 지정되지 않아 해당 단계는 제외했어요.")
     if data.get("month") == 1:
         notes.append("1월 소한 이후는 입춘 전이어서 전년도 세운과 그 연도의 대운 기준을 적용해요.")
-    topics = advice(natal, periods, base, now, links)
+    plan = timing(timeline, links)
+    topics = advice(natal, periods, base, now, links, plan)
     focus_for(timeline, topics)
     return {
         "period": {"year": data["year"], "month": data.get("month"), "solarYear": solar_year, **periods},
@@ -145,6 +147,7 @@ def read(data):
         "relations": links,
         "stores": stores(positions),
         "topics": topics,
+        "timing": plan,
         "notes": notes,
         "notice": "전통 명리의 상징을 생활에 비춰 보는 해석이에요. 비중은 사건의 확률이 아니며 실제 여건과 상대의 의사를 먼저 살펴요.",
     }

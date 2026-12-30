@@ -2,7 +2,7 @@
 
 from basis import GROUPS, HIDDEN, god, role
 from links import JOINS, TENSION
-from practice import practice
+from practice import practice, CASE_QUESTIONS
 
 THEMES = {
     "비견": ("내가 결정할 범위", "스스로 정할 일 하나를 고르고, 같이 결정할 일은 먼저 물어보세요."),
@@ -40,16 +40,17 @@ def movement(dm, label, p):
     }
 
 
-def advice(natal, periods, base, now, links):
+def advice(natal, periods, base, now, links, plan):
     dm = natal["일주"][0]
-    # Most specific interval first. Do not let a recurring decade signal hide a new month.
-    triggers = []
-    for label, p in reversed(periods.items()):
-        for c in (p[0], HIDDEN[p[1]][0]):
-            triggers.append((GROUPS[role(dm, c)], god(dm, c), f"{label} {p}의 {c}({god(dm, c)})"))
-    active = [l for l in links if l["scope"] != "원국"]
-    scopes = list(periods)
-    active.sort(key=lambda l: scopes.index(l["scope"]), reverse=True)
+    # The selected layer chooses the scenario. Longer cycles remain in the weighted
+    # state, and in relations involving this layer (e.g. a year completing a triad).
+    scope = plan["scope"]
+    p = periods[scope]
+    triggers = [
+        (GROUPS[role(dm, c)], god(dm, c), f"{scope} {p}의 {c}({god(dm, c)})")
+        for c in (p[0], HIDDEN[p[1]][0])
+    ]
+    active = [link for link in links if link["scope"] == scope]
 
     def involved(position, kinds):
         return next(
@@ -69,19 +70,20 @@ def advice(natal, periods, base, now, links):
         return {
             "key": case.split(".")[0],
             "plan": practice(case),
+            "question": CASE_QUESTIONS[case],
             "name": name,
             "title": title,
             "opportunity": opening,
             "caution": cost,
             "action": action,
-            "evidence": list(dict.fromkeys(s for s in evidence if s)),
+            "evidence": list(dict.fromkeys([f"{scope} {p}", *(s for s in evidence if s)])),
         }
 
     support = now["support"]
-    strained = support < 45 or support <= base["support"] - 5
+    strained = plan["mode"] in ("분량 조절", "조건 확인") or support < 45 or support <= base["support"] - 5
     recovered = support >= 45 and support >= base["support"] + 3
-    hot = now["heat"] >= 1 and now["moisture"] <= -1
-    cold = now["heat"] <= -1 and now["moisture"] >= 1
+    hot = plan["mode"] == "짧게 집중"
+    cold = plan["mode"] == "작게 시작"
     signal = triggers[0][2]
     source = find("인성")
     resource = find("재성")
@@ -99,7 +101,7 @@ def advice(natal, periods, base, now, links):
         job = card(
             "work.scope",
             "직업",
-            "일하는 방식부터 조정하기",
+            "추가 요청과 원래 마감 조율하기",
             "업무가 자주 꼬이는 지점을 찾으면 역할을 다시 나눌 실마리가 생겨요.",
             "불편함이 사람 때문인지, 일정이나 책임 범위 때문인지 섞이기 쉬워요.",
             "최근에 반복된 요청 한 건을 골라 담당자와 완료 기준을 다시 정해 보세요.",
@@ -111,7 +113,7 @@ def advice(natal, periods, base, now, links):
         job = card(
             "work.pilot",
             "직업",
-            "기준 안에서 실력 보여 주기",
+            "기존 절차를 더 간단하게 만들기",
             "까다로운 요구에 내 방식으로 답해 볼 여지가 있어요.",
             "방법을 바꾸자는 말이 기존 약속을 바꾸자는 뜻으로 들릴 수 있어요.",
             "반드시 지켜야 할 조건 하나를 확인한 뒤 작은 시안을 먼저 보여 주세요.",
@@ -126,7 +128,7 @@ def advice(natal, periods, base, now, links):
             "책임에 맞는 지원 확보하기",
             "절차나 지식을 익혀 새 역할에 적응하기 좋아요."
             if source
-            else "내가 맡을 범위를 분명히 해 신뢰를 쌓을 만해요.",
+            else "맡을 범위가 분명하면 약속한 결과를 제때 보여주기 쉬워요.",
             "권한이 그대로인데 책임만 커지면 여유가 빨리 줄어요.",
             "일을 더 받기 전 무엇을 내려놓을지 합의해요."
             if strained
@@ -140,7 +142,7 @@ def advice(natal, periods, base, now, links):
             "work.sample",
             "직업",
             "완성의 기준을 정하기",
-            "활용할 사람이 원하는 모양에 맞춰 이미 가진 기술을 다듬어 봐요."
+            "이미 익힌 기술을 누군가의 불편을 해결하는 데 써 볼 만해요."
             if bridge
             else "일의 쓸모를 실제로 써 본 사람에게 확인해 볼 만해요.",
             "반응이 좋아도 새 일을 계속 더하면 마무리가 밀릴 수 있어요.",
@@ -182,7 +184,7 @@ def advice(natal, periods, base, now, links):
             "금전",
             "결실과 수고를 함께 보기",
             "익힌 것을 다른 사람이 실제로 쓰는 형태로 바꿔 볼 만해요.",
-            "식상생재의 연결에서도 시간과 재료가 더 들면 손에 남는 몫은 적을 수 있어요.",
+            "수정과 준비에 쓰는 시간이 길어지면 같은 돈을 받아도 시간당 보상은 줄어요.",
             "지난 작업 한 건의 보상에서 비용을 빼고 들인 시간까지 적어 봐요."
             if strained
             else "제안 하나에 필요한 시간과 비용을 계산하고 실제 요청이 있는지 확인해요.",
@@ -199,8 +201,12 @@ def advice(natal, periods, base, now, links):
             "서로 다른 제안의 조건을 나란히 비교해 볼 만해요."
             if has("편재")
             else "매달 들어오고 나가는 돈의 시점을 맞추는 데 집중해 봐요.",
-            "한 번 들어오는 금액이 크더라도 뒤따르는 비용과 수고는 길어질 수 있어요.",
-            "새로 드는 고정비와 해지 조건을 먼저 적어 봐요.",
+            "제안 금액에 조건부 보상이 섞이면 실제로 받을 돈을 과대평가하기 쉬워요."
+            if has("편재")
+            else "한 달 수입이 충분해도 결제가 먼저 몰리는 날에는 잔액이 빠듯할 수 있어요.",
+            "두 제안에서 확정된 금액만 적고 교통비와 준비 비용을 뺀 뒤 비교해요."
+            if has("편재")
+            else "다음 입금일까지 나갈 금액을 달력에 표시하고 잔액이 가장 적은 날을 찾아요.",
             resource,
             share("재성"),
             backing,
@@ -252,7 +258,7 @@ def advice(natal, periods, base, now, links):
         love = card(
             "love.invite",
             "연애·관계",
-            "편안한 접점 만들기",
+            "공통 관심사로 만남 제안하기",
             "자주 가는 곳이나 익숙한 관심사에서 대화를 시작해 볼 만해요.",
             "익숙함이나 끌림만으로 관계의 방향을 정하면 상대의 선택이 빠져요.",
             "같이 해 보고 싶은 짧은 활동을 제안하고 거절할 여지도 남겨요.",
@@ -386,7 +392,7 @@ def advice(natal, periods, base, now, links):
         )
     if strained:
         money["reason"] += (
-            " 지금은 감당할 몫에 비해 받쳐 주는 힘이 작거나 그 비중이 줄어드는 구간이에요."
+            " 추가로 맡을 일이 생기면 남은 시간과 부담을 먼저 확인해요."
         )
 
     if daily_shock and daily_join:
@@ -416,10 +422,14 @@ def advice(natal, periods, base, now, links):
         else "증빙과 절차를 뜻하는 인성·관성보다 다른 주제가 앞서서 약속의 내용을 분명히 하는 데 무게를 뒀어요."
     )
     rest["reason"] = (
-        "뜨겁고 마른 모습은 빠르게 몰입한 뒤 식힐 틈이 필요한 상황에 빗댔어요."
+        "같이할 뜻이 맞아도 제약이 겹치면 범위부터 조율해요."
+        if plan["mode"] == "조건 확인"
+        else "뜨겁고 마른 모습은 빠르게 몰입한 뒤 식힐 틈이 필요한 상황에 빗댔어요."
         if hot
         else "차고 습한 모습은 준비한 것을 천천히 움직여 보는 상황에 빗댔어요."
         if cold
         else "한열과 조습이 한 방향을 가리키지 않아 비겁·인성의 비중과 원국 대비 변화를 우선했어요."
     )
+    for topic in (job, money, love, docs, rest):
+        topic["reason"] = ("선택한 달" if scope == "월운" else "선택한 해") + "을 기준으로 봤어요. " + topic["reason"]
     return [job, money, love, docs, rest]
