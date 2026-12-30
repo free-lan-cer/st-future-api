@@ -5,16 +5,18 @@ from collections import Counter
 from basis import InputError
 import personality_items as legacy
 import scenarios
+import scenarios_v3 as current
 from personality_items import AXES
 from personality_profiles import PORTRAITS
 
 
-def questionnaire(revision=scenarios.REVISION):
+def questionnaire(revision=current.REVISION):
     if revision == legacy.REVISION:
         items = [{"id": key, "text": text} for key, *_, text in legacy.ITEMS]
-    elif revision == scenarios.REVISION:
+    elif revision in (scenarios.REVISION, current.REVISION):
+        bank = current if revision == current.REVISION else scenarios
         items = [{"id": key, "text": text, "a": a, "b": b}
-                 for key, _, _, _, text, a, b in scenarios.ITEMS]
+                 for key, _, _, _, text, a, b in bank.ITEMS]
     else:
         raise InputError("지원하지 않는 검사 버전이에요.")
     return {"revision": revision, "items": items}
@@ -23,6 +25,22 @@ def questionnaire(revision=scenarios.REVISION):
 def percent(total, units):
     # Integer totals preserve exact ties, including mirrored A/B responses.
     return (500 + round(total * 500 / (3 * units))) / 10
+
+
+def tie_preference(pair, facets, answers):
+    # A tie in strength need not imply equal breadth or frequency. Preserve the 50% bar.
+    choices = [(answers[k], s) for k, axis, _, s, *_ in current.ITEMS if axis == pair]
+    if max(Counter(v for v, _ in choices).values()) >= 0.85 * len(choices):
+        return "X", ""
+    for side, multiplier in zip(pair, (1, -1)):
+        broad = [f["name"] for f in facets if (f["score"] - 50) * multiplier > 0]
+        if len(broad) >= 3:
+            return side, f"강도는 동점이지만 5개 주제 중 {len(broad)}개에서 {side} 쪽이 앞서 대표 글자로 표시했어요."
+    for side, multiplier in zip(pair, (1, -1)):
+        count = sum(v * s * multiplier > 0 for v, s in choices)
+        if count >= 13:
+            return side, f"강도는 동점이지만 25문항 중 {count}번 {side} 쪽을 골라 대표 글자로 표시했어요."
+    return "X", ""
 
 
 def score_axis(pair, answers, bank):
@@ -46,7 +64,7 @@ def score_axis(pair, answers, bank):
     high = max(facets, key=lambda x: x["score"])
     low = min(facets, key=lambda x: x["score"])
     strongest = max(facets, key=lambda x: abs(x["score"]-50))
-    if (bank is scenarios and pair == "SN" and facets[0]["score"] <= 40
+    if (bank is not legacy and pair == "SN" and facets[0]["score"] <= 40
             and facets[4]["score"] >= 60):
         note = ("처음에는 전체 그림을 잡고, 실행할 때는 지금 쓸 수 있는 방법을 먼저 찾아요. "
                 "큰 흐름을 읽는 시선과 구체적인 쓰임을 따지는 습관이 함께 보여요.")
@@ -60,7 +78,11 @@ def score_axis(pair, answers, bank):
         note = strongest["text"] + "."
         if abs(score - 50) <= 5:
             note += " 이 축의 전체 응답은 양쪽이 가까워요."
-    return {"pair": pair, "score": score, "letter": pair[0] if score > 50 else pair[1] if score < 50 else "X",
+    letter = pair[0] if score > 50 else pair[1] if score < 50 else "X"
+    reason = ""
+    if score == 50 and bank is current:
+        letter, reason = tie_preference(pair, facets, answers)
+    return {"pair": pair, "score": score, "letter": letter, "tieReason": reason,
             "near": abs(score - 50) <= 5, "facets": facets, "note": note}
 
 
@@ -73,7 +95,9 @@ def portrait(code):
 def assess(data):
     if not isinstance(data, dict) or set(data) != {"revision", "answers"}:
         raise InputError("검사 버전과 응답만 보내 주세요.")
-    if data["revision"] == scenarios.REVISION:
+    if data["revision"] == current.REVISION:
+        bank = current
+    elif data["revision"] == scenarios.REVISION:
         bank = scenarios
     elif data["revision"] == legacy.REVISION:
         bank = legacy

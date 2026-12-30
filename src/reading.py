@@ -105,6 +105,19 @@ def synthesis(natal, periods, base, current, links, refs):
     return {"title": title, "text": text, "evidence": evidence}
 
 
+def personality_view(pillars, natal, periods, links):
+    model = estimate(natal, periods)
+    for step in model["stages"]:
+        # Recompute in the selected scope. Later combinations must not alter earlier ones.
+        included = {k: v for k, v in periods.items() if k in step["weights"]}
+        scoped = links if included == periods else connections(pillars, natal, included)
+        step["relations"] = [
+            {k: r[k] for k in ("label", "reading", "scope")}
+            for r in scoped if r["kind"] in JOINS + TENSION
+        ]
+    return model
+
+
 def read(data):
     natal, periods, solar_year = parse(data)
     cls = ps.FourPillars if len(natal) == 4 else ps.ThreePillars
@@ -149,7 +162,7 @@ def read(data):
         "stores": stores(positions),
         "topics": topics,
         "timing": plan,
-        "personality": estimate(natal, periods),
+        "personality": personality_view(pillars, natal, periods, links),
         "notes": notes,
         "notice": "전통 명리의 상징을 생활에 비춰 보는 해석이에요. 비중은 사건의 확률이 아니며 실제 여건과 상대의 의사를 먼저 살펴요.",
     }

@@ -4,7 +4,8 @@ import unittest
 from collections import Counter
 
 from api import handle
-from scenarios import AXES, ITEMS, REVISION
+from scenarios import AXES
+from scenarios_v3 import ITEMS, REVISION
 from star_estimate import stage
 
 
@@ -64,6 +65,42 @@ class ScenarioTests(unittest.TestCase):
 
     def test_only_display_ties_are_unresolved(self):
         scores = [50.4,49.5,50,51.9]
-        s = stage("base", "원국", [{"label":"원국","scores":scores}], {"원국":100})
+        s = stage("base", "원국", [{"label":"원국","scores":scores,"mainOnly":scores}], {"원국":100})
         self.assertEqual(s["type"],"ENXJ")
         self.assertEqual(s["scores"],scores)
+
+    def test_tie_by_breadth_keeps_percent_and_unresolved_ties(self):
+        answers = responses("INTJ")
+        for key, axis, facet, sign, *_ in ITEMS:
+            if axis == "SN":
+                answers[key] = sign * [2,2,2,-3,-3][facet]
+        axis = post(answers)["axes"][1]
+        self.assertEqual((axis["score"],axis["letter"]), (50,"S"))
+        self.assertIn("3개",axis["tieReason"])
+        reversed_axis = post({k:-v for k,v in answers.items()})["axes"][1]
+        self.assertEqual((reversed_axis["score"],reversed_axis["letter"]), (50,"N"))
+        for key, axis, facet, sign, *_ in ITEMS:
+            if axis == "SN":
+                answers[key] = 0
+        self.assertEqual(post(answers)["type"],"IXTJ")
+
+    def test_tie_by_frequency_and_previous_version(self):
+        answers = responses("INTJ")
+        for key, axis, facet, sign, *_ in ITEMS:
+            if axis == "SN":
+                answers[key] = sign * [1,1,-1,-1,0][facet]
+        # Make that facet even with 3 S and 2 N choices across both key directions.
+        rows = [(k,s) for k,a,f,s,*_ in ITEMS if a=="SN" and f==4]
+        for sign in (1,-1):
+            items=[k for k,s in rows if s==sign]
+            vals=[1,-1] if len(items)==2 else [1,1,-2]
+            for k,v in zip(items,vals):
+                answers[k]=v*sign
+        axis = post(answers)["axes"][1]
+        self.assertEqual((axis["score"],axis["letter"]), (50,"S"))
+        self.assertIn("13번",axis["tieReason"])
+        _,_,body=handle("POST","/v1/mbti/score",json.dumps({"revision":"star-100-v2","answers":answers}))
+        self.assertEqual(json.loads(body)["type"],"IXTJ")
+        old=json.loads(handle("GET","/v1/mbti/questions?revision=star-100-v2")[2])
+        latest=json.loads(handle("GET","/v1/mbti/questions")[2])
+        self.assertEqual(sum(a!=b for a,b in zip(old["items"],latest["items"])),24)

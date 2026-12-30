@@ -97,3 +97,24 @@ class SymbolTests(unittest.TestCase):
         self.assertEqual(self.model(), self.model(year=2027, month=1))
         self.assertEqual(self.model(), self.model(month=6))
         self.assertNotEqual(self.model(), self.model(year=2027, month=2))
+
+    def test_hidden_weights_and_relation_scope(self):
+        model = self.model(decade="甲子",month=8)
+        from basis import HIDDEN, god
+        from star_estimate import SYMBOLS
+        for s in model["sources"]:
+            self.assertEqual(s["total"], sum(row["stemWeight"]+row["branchWeight"] for row in s["rows"]))
+            for row in s["rows"]:
+                self.assertEqual(sum(i["percent"] for i in row["hidden"]), 100)
+                self.assertAlmostEqual(sum(i["weight"] for i in row["hidden"]),row["branchWeight"])
+                self.assertEqual("".join(i["stem"] for i in row["hidden"]),HIDDEN[row["pillar"][1]])
+                for i in row["hidden"]:
+                    self.assertEqual(i["god"],god("丙",i["stem"]))
+                    self.assertIn(i["god"],SYMBOLS)
+        base,decade,year=model["stages"]
+        self.assertNotEqual(base["mainOnly"],base["scores"])
+        self.assertEqual(base,self.model()["stages"][0])
+        self.assertEqual(decade,self.model(decade="甲子",year=2032)["stages"][1])
+        for step in (base,decade,year):
+            self.assertTrue(all(r["scope"] in step["weights"] and "월운" not in r["label"] for r in step["relations"]))
+        self.assertTrue(year["relations"])

@@ -22,28 +22,44 @@ SYMBOLS = {
 
 def component(dm, positions, label):
     factors = Counter()
+    main_only = Counter()
+    rows = []
     for name, pillar in positions.items():
         stem, branch = WEIGHTS[name]
+        upper_god = god(dm, pillar[0]) if stem else "일간"
         if stem:
-            factors[god(dm, pillar[0])] += stem
+            factors[upper_god] += stem
+            main_only[upper_god] += stem
         hidden = HIDDEN[pillar[1]]
+        main_only[god(dm, hidden[0])] += branch
+        row = {"name": name, "pillar": pillar, "upper": upper_god,
+               "stemWeight": stem, "branchWeight": branch, "hidden": []}
         for item, share in zip(hidden, SHARES[len(hidden)]):
-            factors[god(dm, item)] += branch * share
+            symbol = god(dm, item)
+            factors[symbol] += branch * share
+            row["hidden"].append({"stem": item, "god": symbol, "percent": round(share * 100),
+                                  "weight": round(branch * share, 2)})
+        rows.append(row)
     total = sum(factors.values())
-    scores = [sum(SYMBOLS[g][0][i] * value for g, value in factors.items()) / total
-              for i in range(len(AXES))]
+    def coordinates(distribution):
+        return [sum(SYMBOLS[g][0][i] * value for g, value in distribution.items()) / total
+                for i in range(len(AXES))]
     # Include ties rather than arbitrarily selecting one symbol.
     main = [g for g, value in factors.items() if value == max(factors.values())]
-    return {"label": label, "pillar": positions.get(label, ""), "scores": scores,
+    return {"label": label, "pillar": positions.get(label, ""), "scores": coordinates(factors),
+            "mainOnly": coordinates(main_only), "rows": rows, "total": round(total, 2),
             "dominant": "·".join(main), "note": ", ".join(SYMBOLS[g][1] for g in main)}
 
 
 def stage(key, label, sources, weights):
-    scores = [round(sum(s["scores"][i] * weights[s["label"]] for s in sources) / 100, 1)
-              for i in range(len(AXES))]
+    def blend(field):
+        return [round(sum(s[field][i] * weights[s["label"]] for s in sources) / 100, 1)
+                for i in range(len(AXES))]
+    scores = blend("scores")
     code = "".join(pair[0] if score > 50 else pair[1] if score < 50 else "X"
                    for pair, score in zip(AXES, scores))
-    return {"key": key, "label": label, "type": code, "weights": weights, "scores": scores}
+    return {"key": key, "label": label, "type": code, "weights": weights, "scores": scores,
+            "mainOnly": blend("mainOnly")}
 
 
 def estimate(natal, periods):
@@ -57,5 +73,7 @@ def estimate(natal, periods):
             weights = {**weights, "원국": weights["원국"] - share, label: share}
             title = "세운까지 반영" if label == "세운" and "대운" in weights else label + " 반영"
             stages.append(stage(key, title, sources, weights))
-    return {"stages": stages, "sources": [{**s, "scores": [round(v, 1) for v in s["scores"]]}
-                                          for s in sources]}
+    for source in sources:
+        source.pop("mainOnly")
+        source["scores"] = [round(v, 1) for v in source["scores"]]
+    return {"stages": stages, "sources": sources}

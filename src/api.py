@@ -14,7 +14,7 @@ HEADERS = {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
 }
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 
 def handle(method, url, body=""):
