@@ -5,6 +5,7 @@ import pysaju
 
 from basis import InputError
 from reading import read
+from vision import plan
 from personality import assess, questionnaire
 
 HEADERS = {
@@ -14,7 +15,8 @@ HEADERS = {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
 }
-VERSION = "1.8.0"
+VERSION = "1.9.0"
+POST_ROUTES = {"/v1/reading": read, "/v1/mbti/score": assess, "/v1/vision/plan": plan}
 
 
 def handle(method, url, body=""):
@@ -28,6 +30,7 @@ def handle(method, url, body=""):
             "version": VERSION,
             "pysaju": pysaju.__version__,
             "endpoint": "POST /v1/reading",
+            "vision": "POST /v1/vision/plan",
             "status": "ok",
             "personality": ["GET /v1/mbti/questions", "POST /v1/mbti/score"],
         }
@@ -38,15 +41,15 @@ def handle(method, url, body=""):
             payload = {"version": VERSION, **questions}
         except InputError as exc:
             status, payload = 422, {"error": str(exc)}
-    elif path in ("/v1/reading", "/v1/mbti/score") and method == "POST":
-        compute = read if path == "/v1/reading" else assess
+    elif path in POST_ROUTES and method == "POST":
+        compute = POST_ROUTES[path]
         try:
             payload = {"version": VERSION, **compute(json.loads(body))}
         except (json.JSONDecodeError, RecursionError):
             status, payload = 400, {"error": "JSON 형식을 확인해 주세요."}
         except InputError as exc:
             status, payload = 422, {"error": str(exc)}
-    elif path in ("/", "/health", "/v1/reading", "/v1/mbti/questions", "/v1/mbti/score"):
+    elif path in ("/", "/health", "/v1/mbti/questions", *POST_ROUTES):
         status, payload = 405, {"error": "요청 방식을 확인해 주세요."}
     else:
         status, payload = 404, {"error": "경로를 확인해 주세요."}

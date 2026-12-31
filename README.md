@@ -62,3 +62,15 @@ curl -X POST http://localhost:8787/v1/reading -H 'Content-Type: application/json
 ### 귀인 산출
 
 reading 응답의 spirits는 pysaju.find_spirits로 천을·문창·월덕·천덕·월덕합·천덕합·금여를 계산한다. 천을·문창·금여는 출생 일간, 덕성과 그 합은 출생 월지 기준이며 운은 성립하는 자리로만 추가한다. 庚 천을은 丑未, 辛 문창은 戌 기준을 명시한다. 일지 기준 12신살과는 별도로 표시하고 생시 미상은 시주를 제외한다.
+
+## 비전보드 실천 아이디어
+
+`POST /v1/vision/plan`은 선택한 분야와 상태를 우선하고, 선택적으로 연결한 자료의 분류에 맞춰 첫 행동과 회고 질문, 각 관점의 활용법을 반환합니다.
+
+```json
+{"area":"create","state":"plan","saju":{"upper":"상관","lower":"정인","period":"편인"},"tarot":"review","mbti":{"type":"INXP","frame":"now"}}
+```
+
+- 필수 분야는 work, money, care, people, learn, create, travel, life 중 하나입니다. 상태는 plan, active, pause, done 중 하나입니다. 보류와 완료는 카드의 방향보다 우선합니다.
+- 선택 입력은 사주의 월간·월지 십성 및 선택한 운의 천간 십성, 타로 해설의 중심 주제, 선호 방향과 검사 시점입니다. 선호 차이가 작은 축은 X로 생략하며 어릴 때 검사는 회고 질문에만 씁니다.
+- 출력에는 label, action, review, lenses가 있습니다. 해석은 자기 점검용이며 달성 확률을 산출하지 않습니다. 이름, 목표 문장, 사진, 질문, 응답 원본 등은 받지 않습니다. 별도 저장소나 모델을 사용하지 않습니다.
