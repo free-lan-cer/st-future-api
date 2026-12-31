@@ -36,6 +36,14 @@ class Vision(unittest.TestCase):
             )
         self.assertNotEqual(plan(EXAMPLE)["action"], plan(dict(EXAMPLE, tarot="begin"))["action"])
 
+    def test_combining_selected_signals(self):
+        mixed = dict(EXAMPLE, tarot="connect")
+        self.assertIn("혼자 초안", plan(mixed)["combination"])
+        self.assertEqual(plan(dict(mixed, mbti={"type": "INXP", "frame": "past"}))["combination"], "")
+        self.assertEqual(plan(dict(mixed, state="pause"))["lenses"], [])
+        self.assertEqual(plan(dict(mixed, state="done"))["combination"], "")
+        self.assertNotIn("물어봐요", plan(dict(mixed, tarot="protect"))["combination"])
+
     def test_contract(self):
         status, headers, raw = handle("POST", URL, json.dumps(EXAMPLE))
         self.assertEqual(status, 200)

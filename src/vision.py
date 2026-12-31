@@ -138,6 +138,38 @@ def preference(test):
     return " ".join(parts) or "선호가 비슷하게 나왔어요. 두 방식을 번갈아 써 보고 더 편한 쪽을 남겨요."
 
 
+def combine(data):
+    """Resolve specific tensions between selected lenses without inferring a result."""
+    if data["state"] in ("pause", "done"):
+        return ""
+    s = data.get("saju", {})
+    god = s.get("period", s.get("lower"))
+    motif = data.get("tarot")
+    test = data.get("mbti", {})
+    code = test["type"] if test.get("frame") == "now" else "XXXX"
+    if motif in ("protect", "wait", "leave", "heal"):
+        if god in ("겁재", "편재", "상관") or "E" in code:
+            return "누군가와 함께하고 싶어도 지금은 제안을 보내기 전에 내가 감당할 수 있는 몫부터 적어 봐요."
+        if "J" in code or god in ("정관", "정재"):
+            return "완료할 날짜 대신, 다시 살펴볼 날짜 하나만 달력에 표시해요."
+        return ""
+    if motif == "review" and ("N" in code or god in ("편인", "편재")):
+        return "새로 떠오른 가능성 옆에 실제로 확인한 근거를 하나씩 붙여 봐요. 빈칸은 다음에 알아볼 질문이에요."
+    if (motif == "connect" or god == "겁재") and "I" in code:
+        return "혼자 초안을 먼저 적고, 의견이 필요한 한 부분만 편한 사람 한 명에게 물어봐요."
+    if motif == "begin" and (god in ("정재", "정관", "정인") or "J" in code):
+        return "시작 전에 준비를 어디까지 할지 정해요. 준비가 끝나면 그날 바로 한 번 시험해 봐요."
+    if motif == "build" and (god in ("편인", "상관", "편재") or "P" in code):
+        return "큰 틀은 지난번과 같게 두고, 궁금했던 방법 하나만 바꿔서 차이를 살펴요."
+    if god in ("식신", "정관", "정재") and "P" in code:
+        return "끝났다고 볼 기준 하나만 정하고 순서와 방법은 그날 골라도 돼요."
+    if god in ("편인", "상관") and "S" in code:
+        return "최근 직접 겪은 불편 하나를 고르고, 익숙한 방식과 새 방법을 한 번씩 비교해 봐요."
+    if god in ("비견", "정인", "편인") and "E" in code:
+        return "먼저 소리 내어 설명한 다음, 말하다 발견한 질문 하나를 혼자 더 파고들어 봐요."
+    return ""
+
+
 def plan(data):
     validate(data)
     start, keep, observe, review = AREAS[data["area"]]
@@ -165,4 +197,10 @@ def plan(data):
         lenses.append({"source": "mbti", "text": preference(data["mbti"])})
     if motif:
         lenses.append({"source": "tarot", "text": MOTIFS[motif]})
-    return {"label": label, "action": action, "review": review, "lenses": lenses}
+    return {
+        "label": label,
+        "action": action,
+        "review": review,
+        "lenses": lenses if state not in ("pause", "done") else [],
+        "combination": combine(data),
+    }

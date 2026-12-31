@@ -15,7 +15,7 @@ HEADERS = {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store",
 }
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 POST_ROUTES = {"/v1/reading": read, "/v1/mbti/score": assess, "/v1/vision/plan": plan}
 
 
